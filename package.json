@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
-    "start": "next start",
+    "start": "prisma migrate deploy && next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -19,9 +19,11 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.111.0",
     "@prisma/client": "^5.22.0",
+    "@xmldom/xmldom": "^0.8.15",
     "bcryptjs": "^3.0.3",
     "docx": "^9.15.4",
     "iron-session": "^8.0.4",
+    "jszip": "^3.10.2",
     "mammoth": "^1.12.0",
     "next": "16.2.10",
     "pdf-parse": "^2.4.5",

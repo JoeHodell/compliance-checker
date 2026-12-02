@@ -49,7 +49,16 @@ function HighlightedSnippet({ snippet, matchedText }: { snippet: string; matched
   );
 }
 
-export function FlagList({ checkId, flags: initialFlags }: { checkId: string; flags: FlagItem[] }) {
+export function FlagList({
+  checkId,
+  hasOriginal,
+  flags: initialFlags,
+}: {
+  checkId: string;
+  /** Whether the uploaded .docx was kept, so the download is a copy of the file itself. */
+  hasOriginal: boolean;
+  flags: FlagItem[];
+}) {
   const router = useRouter();
   const [flags, setFlags] = useState(initialFlags);
   const [severityFilter, setSeverityFilter] = useState<string>("ALL");
@@ -70,6 +79,7 @@ export function FlagList({ checkId, flags: initialFlags }: { checkId: string; fl
     return { hard, style, clean: hard === 0 && style === 0 };
   }, [flags]);
   const acceptedCount = useMemo(() => flags.filter((f) => f.status === "ACCEPTED").length, [flags]);
+  const commentCount = useMemo(() => flags.filter((f) => f.status !== "DISMISSED").length, [flags]);
 
   const visibleFlags = useMemo(() => {
     let result = flags;
@@ -119,15 +129,28 @@ export function FlagList({ checkId, flags: initialFlags }: { checkId: string; fl
             </>
           )}
         </div>
-        {acceptedCount > 0 ? (
-          <a
-            href={`/api/checks/${checkId}/export`}
-            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50"
-          >
-            Download notes (.docx) · {acceptedCount} accepted
-          </a>
-        ) : (
-          <span className="text-sm text-slate-400">Accept flags to download them as notes in a Word doc.</span>
+        {commentCount > 0 && (
+          <>
+            <a
+              href={`/api/checks/${checkId}/export`}
+              className="inline-flex items-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
+            >
+              Download with comments (.docx) · {commentCount}
+            </a>
+            {acceptedCount > 0 && (
+              <a
+                href={`/api/checks/${checkId}/export?scope=accepted`}
+                className="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              >
+                Accepted only · {acceptedCount}
+              </a>
+            )}
+            <p className="basis-full text-xs text-slate-400">
+              {hasOriginal
+                ? "A copy of your Word file with each flag as a comment. Dismissed flags are left out."
+                : "Rebuilt from the document's text with each flag as a comment, so original formatting isn't included. Dismissed flags are left out."}
+            </p>
+          </>
         )}
       </div>
 

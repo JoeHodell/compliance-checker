@@ -21,9 +21,11 @@ export async function POST(request: NextRequest) {
 
   let parsed;
   let documentName: string;
+  let originalDocx: Buffer | undefined;
   if (file instanceof File && file.size > 0) {
     parsed = await parseUploadedFile(file);
     documentName = file.name;
+    if (file.name.toLowerCase().endsWith(".docx")) originalDocx = Buffer.from(await file.arrayBuffer());
   } else if (typeof pastedText === "string" && pastedText.trim().length > 0) {
     parsed = parsePlainText(pastedText);
     documentName = "Pasted document";
@@ -41,6 +43,7 @@ export async function POST(request: NextRequest) {
     paragraphs: parsed.paragraphs,
     rawText: parsed.rawText,
     uploadedById: user.id,
+    originalDocx,
   });
 
   return NextResponse.json({ checkId: documentCheck.id });

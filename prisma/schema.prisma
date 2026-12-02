@@ -133,7 +133,16 @@ model DocumentCheck {
   uploadedBy   User?    @relation("CheckUploadedBy", fields: [uploadedById], references: [id])
   uploadedAt   DateTime @default(now())
 
-  flags Flag[]
+  flags    Flag[]
+  original DocumentOriginal?
+}
+
+// The uploaded .docx itself, kept so a copy of it can be downloaded with flags attached as
+// Word comments. A separate table so ordinary DocumentCheck queries never load the bytes.
+model DocumentOriginal {
+  documentCheckId String        @id
+  documentCheck   DocumentCheck @relation(fields: [documentCheckId], references: [id], onDelete: Cascade)
+  data            Bytes
 }
 
 model Flag {

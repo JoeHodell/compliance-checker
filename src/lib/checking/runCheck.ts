@@ -10,12 +10,14 @@ export async function runDocumentCheck({
   paragraphs,
   rawText,
   uploadedById,
+  originalDocx,
 }: {
   clientId: string;
   documentName: string;
   paragraphs: string[];
   rawText: string;
   uploadedById: string;
+  originalDocx?: Buffer;
 }) {
   const rules = await prisma.rule.findMany({ where: { clientId, status: "ACTIVE" } });
 
@@ -47,6 +49,7 @@ export async function runDocumentCheck({
       documentName,
       rawText,
       uploadedById,
+      original: originalDocx ? { create: { data: originalDocx } } : undefined,
       flags: {
         create: allFlags.map((flag) => ({
           ruleId: flag.ruleId,

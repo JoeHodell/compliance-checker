@@ -7,7 +7,7 @@ export default async function CheckResultsPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const documentCheck = await prisma.documentCheck.findUnique({
     where: { id },
-    include: { client: true, flags: true },
+    include: { client: true, flags: true, original: { select: { documentCheckId: true } } },
   });
   if (!documentCheck) notFound();
 
@@ -52,7 +52,7 @@ export default async function CheckResultsPage({ params }: { params: Promise<{ i
           Checked against {documentCheck.client.name} — {documentCheck.uploadedAt.toLocaleString()}
         </p>
       </div>
-      <FlagList checkId={documentCheck.id} flags={flags} />
+      <FlagList checkId={documentCheck.id} hasOriginal={documentCheck.original !== null} flags={flags} />
     </div>
   );
 }
